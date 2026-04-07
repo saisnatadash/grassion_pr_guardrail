@@ -1,8 +1,10 @@
-app.get('/api/health', async (_req, res) => {
+async function start() {
   try {
-    res.json({ ok: true, ts: new Date(), version: '2.1.0' });
+    await db.connect();  console.log('✓ DB connected');
+    await db.migrate();  console.log('✓ Tables ready');
+    app.listen(PORT, () => console.log(`✓ Grassion running on port ${PORT}`));
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Failed to start server:', error);
+    process.exit(1);
   }
-});
+}
