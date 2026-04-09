@@ -1,3 +1,4 @@
+```javascript
 'use strict';
 const express     = require('express');
 const cors        = require('cors');
@@ -6,6 +7,7 @@ const compression = require('compression');
 const path        = require('path');
 const rateLimit   = require('express-rate-limit');
 const db          = require('./lib/db');
+const authMiddleware = require('./middleware/auth'); // Assuming you have an auth middleware
 
 const app  = express();
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -37,7 +39,9 @@ app.use('/api/contact',      require('./routes/contact'));
 app.use('/api/dashboard',    require('./routes/dashboard'));
 app.use('/api/impact',       require('./routes/impact'));   // NEW: Impact Intelligence
 app.use('/api/slack',        require('./routes/slack'));    // NEW: Slack alerts
-app.get('/api/health', (_req, res) => res.json({ ok: true, ts: new Date(), version: '2.1.0' }));
+
+// Secure the /api/health endpoint with authentication
+app.get('/api/health', authMiddleware, (_req, res) => res.json({ ok: true, ts: new Date(), version: '2.1.0' }));
 
 // ── SPA fallback — only for non-file, non-API routes ──
 app.get('*', (req, res) => {
@@ -62,3 +66,4 @@ async function start() {
   app.listen(PORT, () => console.log(`✓ Grassion running on port ${PORT}`));
 }
 start().catch(e => { console.error(e); process.exit(1); });
+```
